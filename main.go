@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"log"
@@ -13,37 +12,25 @@ import (
 	"google.golang.org/api/option"
 )
 
+func main() {
+	ctx := context.Background()
 
-
-import (
-	"context"
-	"log"
-	"github.com/joho/godotenv"
-)
-
-
-func main(){
-
-	ctx:= context.Background()
-
-	error:= godotenv.Load()
-	if error != nil {
-
-		log.Fatal("Error al cargar .env")
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatal("Error al cargar el archivo .env")
 	}
 
-	apikey := os.Getenv("GEMINI_API_KEY")
+	apiKey := os.Getenv("GEMINI_API_KEY")
 	if apiKey == "" {
-		log.Fatal("Variable API KEY ES NULL")
+		log.Fatal("La variable de entorno GEMINI_API_KEY está vacía")
 	}
 
-	client, err := genai.NewClient(ctx,option.WithAPIKey(apikey))
-	if err != nil{
+	client, err := genai.NewClient(ctx, option.WithAPIKey(apiKey))
+	if err != nil {
 		log.Fatal(err)
 	}
+	defer client.Close() 
 
-
-	//Esta parte es para listar las versiones que tenemos disponibles con nuestra version
 	fmt.Println("Buscando modelos disponibles...")
 	iter := client.ListModels(ctx)
 	for {
